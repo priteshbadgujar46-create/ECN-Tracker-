@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automotive ECN Control Tower</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">ECN</div><div><strong>Engineering Change Control</strong><small>Automotive Program Management</small></div></div>
+  <div class="top-actions"><span class="live-dot"></span><span>LOCAL WORKSPACE</span><button class="btn ghost" id="exportBtn">Export CSV</button><button class="btn primary" id="addBtn">＋ Add Change</button></div>
+</header>
+<main class="shell">
+  <section class="welcome"><div><div class="eyebrow">PROGRAM CONTROL TOWER</div><h1>Change Management Dashboard</h1><p>Track engineering changes, closure commitments and commercial impact in one place.</p></div><div class="datebox"><span>TODAY</span><strong id="today"></strong></div></section>
+  <section class="kpis">
+    <article class="kpi"><div class="kpi-label">Total Changes <span>↗</span></div><strong id="totalKpi">0</strong><small>All recorded ECN / CR items</small></article>
+    <article class="kpi"><div class="kpi-label">Open Changes <span class="orange">◷</span></div><strong id="openKpi">0</strong><small>Not yet closed</small></article>
+    <article class="kpi"><div class="kpi-label">Overdue <span class="red">!</span></div><strong id="overdueKpi">0</strong><small>Past planned closure date</small></article>
+    <article class="kpi"><div class="kpi-label">Closed Changes <span class="green">✓</span></div><strong id="closedKpi">0</strong><small>Actual closure date recorded</small></article>
+    <article class="kpi"><div class="kpi-label">Settled Cost <span>₹</span></div><strong id="costKpi">₹0</strong><small>Sum of actual settled total cost</small></article>
+  </section>
+  <section class="grid-two">
+    <article class="panel"><div class="panel-head"><div><h2>Change status overview</h2><p>Current portfolio distribution</p></div><span class="subtle-tag">LIVE</span></div><div class="status-chart"><div class="donut" id="donut"><div><strong id="donutTotal">0</strong><small>Changes</small></div></div><div class="legend"><div><i class="dot green-bg"></i>Green <b id="greenCount">0</b></div><div><i class="dot amber-bg"></i>Yellow <b id="yellowCount">0</b></div><div><i class="dot red-bg"></i>Red <b id="redCount">0</b></div><div><i class="dot gray-bg"></i>Not set <b id="naCount">0</b></div></div></div></article>
+    <article class="panel"><div class="panel-head"><div><h2>Commercial snapshot</h2><p>Quoted vs. actual settled total cost</p></div></div><div class="cost-compare"><div><span>QUOTED TOTAL</span><strong id="quotedCost">₹0</strong></div><div><span>ACTUAL SETTLED</span><strong id="actualCost">₹0</strong></div><div><span>VARIANCE</span><strong id="varianceCost">₹0</strong></div></div><div class="cost-note">Variance = actual settled cost − quoted cost. Values are calculated from the Total Cost fields.</div></article>
+  </section>
+  <section class="panel tracker-panel">
+    <div class="panel-head tracker-heading"><div><h2>Engineering change register</h2><p>Master list of customer and internal changes</p></div><div class="table-actions"><label class="btn ghost file-btn">Import CSV<input type="file" id="importFile" accept=".csv"></label><button class="btn ghost" id="clearFilters">Reset filters</button></div></div>
+    <div class="filters"><input id="search" placeholder="⌕  Search CN, CR, customer, description..."><select id="statusFilter"><option value="">All RAG statuses</option><option>Green</option><option>Yellow</option><option>Red</option></select><select id="closureFilter"><option value="">All closure states</option><option value="open">Open</option><option value="closed">Closed</option><option value="overdue">Overdue</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>SR / CN NUMBER</th><th>CR / CUSTOMER CHANGE NO.</th><th>CHANGE DESCRIPTION</th><th>RESPONSIBILITY</th><th>INITIATION DATE</th><th>PLANNED CLOSE</th><th>ACTUAL CLOSE</th><th>RAG</th><th>QUOTE TOTAL</th><th>SETTLED TOTAL</th><th>ACTION</th></tr></thead><tbody id="tableBody"><tr><td colspan="11" class="empty">No change records yet. Select <b>＋ Add Change</b> to create your first ECN.</td></tr></tbody></table></div>
+    <div class="table-foot"><span id="recordCount">Showing 0 records</span><span>Data is saved in this browser</span></div>
+  </section>
+  <footer>Automotive Engineering Change Control <span>•</span> Single-page app <span>•</span> GitHub + Vercel ready</footer>
+</main>
+<div class="modal-backdrop" id="modalBackdrop">
+<div class="modal"><div class="modal-head"><div><div class="eyebrow">CHANGE REGISTER</div><h2 id="modalTitle">Add engineering change</h2></div><button class="close" id="closeModal">×</button></div>
+<form id="changeForm">
+<input type="hidden" id="recordId">
+<div class="form-grid">
+<label>Sr. No.<input id="srNo" placeholder="Auto"></label><label>CN Number<input id="cnNumber" placeholder="e.g. ECN-001"></label>
+<label>CR Number<input id="crNumber"></label><label>Customer Change Number<input id="customerChangeNumber"></label>
+<label class="wide">Change Description<textarea id="description" rows="2" required placeholder="Describe the engineering / product / process change"></textarea></label>
+<label>Initiation Date<input type="date" id="initiationDate"></label><label>Responsibility<input id="responsibility" placeholder="Owner / function"></label>
+<label>Planned Close Date<input type="date" id="plannedCloseDate"></label><label>Actual Close Date<input type="date" id="actualCloseDate"></label>
+<label>Status (R/G/Y)<select id="status"><option value="">Not set</option><option>Green</option><option>Yellow</option><option>Red</option></select></label><label>Revision Date<input type="date" id="revisionDate"></label>
+<label class="wide">Action Plan<textarea id="actionPlan" rows="2" placeholder="Next action, owner and target"></textarea></label><label class="wide">Remarks<textarea id="remarks" rows="2"></textarea></label>
+</div>
+<div class="cost-section"><h3>Commercial details</h3><p>Enter values in the same currency (₹ assumed for dashboard display).</p><div class="cost-columns"><div><h4>Quoted</h4><div class="cost-grid" id="quoteFields"></div></div><div><h4>Actual Settled</h4><div class="cost-grid" id="actualFields"></div></div></div></div>
+<div class="modal-actions"><button type="button" class="btn ghost" id="cancelBtn">Cancel</button><button type="submit" class="btn primary">Save change</button></div>
+</form></div></div>
+<script src="app.js"></script>
+</body></html>
